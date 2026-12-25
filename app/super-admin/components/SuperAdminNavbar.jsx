@@ -1,15 +1,30 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Bell, ChevronDown, LogOut, Menu, UserCircle2 } from 'lucide-react';
+import {
+  Bell,
+  ChevronDown,
+  LogOut,
+  Menu,
+  Building2,
+  Search,
+  MessageSquare,
+  Globe,
+  User,
+  SlidersHorizontal,
+  Keyboard,
+  HelpCircle,
+  Lock,
+} from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useAuthStore } from '@/store/authStore';
 
-export default function SuperAdminNavbar({ onMenuClick, userName }) {
+export default function SuperAdminNavbar({ onMenuClick, userName, user }) {
   const router = useRouter();
   const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const profileRef = useRef(null);
   const { logoutUser } = useAuthStore();
 
@@ -29,68 +44,259 @@ export default function SuperAdminNavbar({ onMenuClick, userName }) {
     router.push('/login');
   };
 
-  const pageName = pathname?.split('/').filter(Boolean).pop() || 'dashboard';
-  const title = pageName.charAt(0).toUpperCase() + pageName.slice(1);
+  const safeText = (val, fallback = '') => {
+    if (!val) return fallback;
+    if (typeof val === 'string' || typeof val === 'number') return String(val);
+    if (typeof val === 'object') {
+      return val.name || val.title || val.label || val.role || val.email || fallback;
+    }
+    return fallback;
+  };
+
+  const displayName = safeText(userName, 'Muhammad Talha');
+  const displayEmail = safeText(user?.email, 'muhammad.talha@hospital.gov.pk');
+  const displayRole = safeText(user?.role, 'Organization Owner');
+
+  const initials = String(displayName)
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || 'MT';
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3 md:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white px-4 py-2.5 sm:px-6">
       <div className="flex items-center justify-between gap-3">
+        {/* Left Section: Mobile Toggle & Facility/Center Selector */}
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onMenuClick}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700 xl:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 xl:hidden"
             aria-label="Toggle menu"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-4 w-4" />
           </button>
 
-          <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-              <span>Super Admin</span>
-              <span>/</span>
-              <span className="text-slate-600">{title}</span>
+          {/* Facility / Center Selector Pill */}
+          <div className="hidden sm:flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 shadow-2xs hover:bg-slate-50 transition cursor-pointer">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <Building2 className="h-4 w-4" />
             </div>
-            <h1 className="mt-0.5 text-lg font-semibold text-slate-900">Control center</h1>
+            <div className="text-left">
+              <p className="text-xs font-bold text-slate-900 leading-tight">
+                CareSync Central
+              </p>
+              <p className="text-[10px] font-medium text-slate-500 leading-tight">
+                Main National Branch
+              </p>
+            </div>
+            <ChevronDown className="h-3.5 w-3.5 text-slate-400 ml-1" />
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Center: Search Bar with Ctrl+K */}
+        <div className="hidden md:flex flex-1 max-w-md mx-4">
+          <div className="flex w-full items-center gap-2 rounded-xl border border-slate-200/90 bg-slate-50/80 px-3 py-1.5 transition focus-within:bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+            <Search className="h-4 w-4 text-blue-600 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search hospitals, users, facilities, records..."
+              className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-none"
+            />
+            <kbd className="hidden sm:inline-flex items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 shadow-2xs">
+              Ctrl + K
+            </kbd>
+          </div>
+        </div>
+
+        {/* Right Section: Messages, Notifications, Language, Profile */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Messages Icon with badge count 3 */}
           <button
             type="button"
-            onClick={() => setProfileOpen(false)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-sky-50 hover:text-sky-700"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl text-blue-600 transition hover:bg-blue-50"
+            aria-label="Messages"
+          >
+            <MessageSquare className="h-4 w-4" />
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-xs">
+              3
+            </span>
+          </button>
+
+          {/* Notifications Bell with badge count 5 */}
+          <button
+            type="button"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl text-blue-600 transition hover:bg-blue-50"
             aria-label="Notifications"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute right-2.5 top-2 h-1.5 w-1.5 rounded-full bg-sky-600" />
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-xs">
+              5
+            </span>
           </button>
 
+          {/* Language Selector */}
+          <button
+            type="button"
+            className="hidden sm:flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+          >
+            <Globe className="h-4 w-4 text-blue-600" />
+            <span>EN</span>
+            <ChevronDown className="h-3 w-3 text-slate-400" />
+          </button>
+
+          {/* Profile Trigger Button & Dropdown */}
           <div ref={profileRef} className="relative">
             <button
               type="button"
               onClick={() => setProfileOpen((open) => !open)}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 px-2 py-1.5 text-left transition hover:border-sky-200 hover:bg-slate-50"
+              className="flex items-center gap-2.5 rounded-xl border border-blue-100 bg-blue-50/70 p-1.5 pr-2.5 text-left transition hover:bg-blue-100/70 hover:border-blue-200"
               aria-expanded={profileOpen}
               aria-label="Open admin profile menu"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-                <UserCircle2 className="h-4 w-4" />
-              </span>
-              <span className="hidden max-w-32 truncate text-sm font-semibold text-slate-800 sm:block">{userName || 'Super Admin'}</span>
-              <ChevronDown className={`hidden h-4 w-4 text-slate-400 transition sm:block ${profileOpen ? 'rotate-180' : ''}`} />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 text-xs font-bold text-white shadow-2xs">
+                {initials}
+              </div>
+              <div className="hidden sm:block text-left">
+                <p className="text-xs font-bold text-slate-900 leading-tight">
+                  {displayName}
+                </p>
+                <p className="text-[10px] font-medium text-blue-600 leading-tight">
+                  {displayRole}
+                </p>
+              </div>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-blue-600 transition-transform duration-200 ${
+                  profileOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
 
+            {/* Profile Dropdown Menu */}
             {profileOpen && (
-              <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-200/60">
-                <div className="border-b border-slate-100 px-3 py-2">
-                  <p className="truncate text-sm font-semibold text-slate-900">{userName || 'Super Admin'}</p>
-                  <p className="text-xs text-slate-500">Administrator</p>
+              <div className="absolute right-0 top-full z-50 mt-2 w-76 sm:w-80 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xl shadow-slate-300/50">
+                {/* Header User Card */}
+                <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 text-sm font-bold text-white shadow-xs">
+                    {initials}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {displayName}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {displayEmail}
+                    </p>
+                  </div>
                 </div>
-                <button type="button" onClick={handleLogout} className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-rose-50 hover:text-rose-700">
-                  <LogOut className="h-4 w-4" />
-                  Sign out
-                </button>
+
+                {/* Role & Center Info Box */}
+                <div className="mt-3 rounded-xl bg-slate-50/80 p-2.5 border border-slate-100">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Current role
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-slate-800">
+                      {displayRole}
+                    </p>
+                  </div>
+
+                  <div className="mt-2.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Current center
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-600 font-medium">
+                      Islamabad Main Headquarters
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="mt-2 flex w-full items-center justify-between pt-1.5 border-t border-slate-200/60 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+                  >
+                    <span>Switch center</span>
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {/* Demo / Environment Indicator */}
+                <div className="mt-2.5 px-2 py-1.5 flex items-center justify-between text-xs border-b border-slate-100 pb-2.5">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Console Mode
+                    </p>
+                    <p className="text-[11px] text-slate-500 font-medium">
+                      Executive access verified
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    Live
+                  </span>
+                </div>
+
+                {/* Navigation Menu Links with Blue Icons */}
+                <div className="mt-2 space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-blue-50/70 hover:text-blue-700"
+                  >
+                    <User className="h-4 w-4 text-blue-600" />
+                    <span>My Account</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-blue-50/70 hover:text-blue-700"
+                  >
+                    <SlidersHorizontal className="h-4 w-4 text-blue-600" />
+                    <span>Preferences</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-blue-50/70 hover:text-blue-700"
+                  >
+                    <Keyboard className="h-4 w-4 text-blue-600" />
+                    <span>Keyboard Shortcuts</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-blue-50/70 hover:text-blue-700"
+                  >
+                    <HelpCircle className="h-4 w-4 text-blue-600" />
+                    <span>Help & Support</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-blue-50/70 hover:text-blue-700"
+                  >
+                    <Lock className="h-4 w-4 text-blue-600" />
+                    <span>Change Password</span>
+                  </button>
+                </div>
+
+                {/* Sign Out Action Button */}
+                <div className="mt-2 border-t border-slate-100 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <LogOut className="h-4 w-4 text-rose-500" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>

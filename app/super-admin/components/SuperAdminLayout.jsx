@@ -27,9 +27,9 @@ export default function SuperAdminLayout({ children }) {
       });
   }, [accessToken, updateUser]);
 
-  const userName = [user?.firstName, user?.lastName]
-    .filter(Boolean)
-    .join(' ') || user?.name || 'Super Admin';
+  const userName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
+    (typeof user?.name === 'string' ? user.name : user?.name?.name || 'Super Admin');
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -46,6 +46,7 @@ export default function SuperAdminLayout({ children }) {
           <SuperAdminNavbar
             onMenuClick={() => setSidebarOpen(true)}
             userName={userName}
+            user={user}
             isSidebarCollapsed={sidebarCollapsed}
           />
           <main className="p-4 md:p-6 lg:p-8">{children}</main>
